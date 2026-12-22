@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AZT — بوابة الديسكورد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-pure: #000000;
+      --card-bg: rgba(9, 12, 26, 0.64);
+      --border-glow: rgba(186, 204, 255, 0.28);
+      --discord: #5865f2;
+      --text-main: #f8fafc;
+      --text-muted: #c7d2fe;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg-pure);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    canvas#space {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      position: relative;
+      width: min(92vw, 430px);
+      padding: 40px 30px 34px;
+      border-radius: 28px;
+      background: var(--card-bg);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border: 1px solid var(--border-glow);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        0 0 70px rgba(88, 101, 242, 0.18);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), rgba(125,211,252,0.65), transparent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(88, 101, 242, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 12px #34d399;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(145deg, rgba(125,211,252,0.28), rgba(88,101,242,0.4) 55%, rgba(15,23,42,0.72));
+      border: 1px solid rgba(255,255,255,0.26);
+      box-shadow: 0 14px 36px rgba(88, 101, 242, 0.36);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #ffffff 15%, #bae6fd 60%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 10px 0 28px;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: linear-gradient(135deg, var(--discord), #4f46e5);
+      box-shadow: 0 12px 32px rgba(88, 101, 242, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.09);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+
+    .toast {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.85rem;
+      color: #34d399;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="space"></canvas>
+
+  <main class="stage">
+    <section class="card">
+      <div class="badge">
+        <span class="dot"></span>
+        مجتمع AZT مفتوح
+      </div>
+
+      <div class="emblem">AZT</div>
+      <h1>AZT</h1>
+      <p class="subtitle">
+        أهلاً بك في مجتمع AZT. اضغط بالأسفل للانتقال مباشرة إلى دعوة السيرفر والانضمام.
+      </p>
+
+      <div class="actions">
+        <a id="inviteLink" class="btn-primary" href="https://discord.gg/Z5W9R9vSVe" target="_blank" rel="noopener">
+          <span>انضم إلى ديسكورد</span>
+        </a>
+        <button id="copyBtn" class="btn-secondary" type="button">نسخ رابط الدعوة</button>
+      </div>
+
+      <div id="toast" class="toast">تم نسخ الرابط بنجاح</div>
+    </section>
+  </main>
+
+  <script>
+    const INVITE_URL = "https://discord.gg/Z5W9R9vSVe";
+    document.getElementById("inviteLink").href = INVITE_URL;
+
+    const copyBtn = document.getElementById("copyBtn");
+    const toast = document.getElementById("toast");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(INVITE_URL);
+        toast.textContent = "تم نسخ الرابط بنجاح";
+      } catch {
+        toast.textContent = INVITE_URL;
+      }
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    });
+
+    const canvas = document.getElementById("space");
+    const ctx = canvas.getContext("2d");
+    let w, h, dpr, stars = [], shootingStars = [];
+
+    // قمر واضح ومضيء بالكامل بدون ظلمة تغطي نصفه
+    const moonTex = document.createElement("canvas");
+    const moonTexSize = 512;
+    moonTex.width = moonTexSize;
+    moonTex.height = moonTexSize;
+
+    function buildBrightMoon() {
+      const mctx = moonTex.getContext("2d");
+      const half = moonTexSize / 2;
+      mctx.clearRect(0, 0, moonTexSize, moonTexSize);
+
+      let seed = 2026;
+      const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+      // قرص قمري مضيء بالكامل مع تدرج سماوي-فضي ناعم
+      const sphere = mctx.createRadialGradient(half * 0.85, half * 0.82, half * 0.08, half, half, half);
+      sphere.addColorStop(0, "#ffffff");
+      sphere.addColorStop(0.55, "#e0f2fe");
+      sphere.addColorStop(0.86, "#93c5fd");
+      sphere.addColorStop(1, "#60a5fa");
+      mctx.fillStyle = sphere;
+      mctx.beginPath();
+      mctx.arc(half, half, half - 1, 0, Math.PI * 2);
+      mctx.fill();
+
+      mctx.save();
+      mctx.beginPath();
+      mctx.arc(half, half, half - 1, 0, Math.PI * 2);
+      mctx.clip();
+
+      // تفاصيل خفيفة جداً (بحار قمرية فاتحة) حتى يبقى واضحاً
+      const maria = [
+        { x: 0.35, y: 0.41, r: 0.24, a: 0.13 },
+        { x: 0.62, y: 0.34, r: 0.19, a: 0.11 },
+        { x: 0.52, y: 0.67, r: 0.25, a: 0.12 },
+        { x: 0.28, y: 0.64, r: 0.16, a: 0.10 }
+      ];
+      for (const m of maria) {
+        const mg = mctx.createRadialGradient(
+          m.x * moonTexSize, m.y * moonTexSize, 2,
+          m.x * moonTexSize, m.y * moonTexSize, m.r * moonTexSize
+        );
+        mg.addColorStop(0, `rgba(59, 130, 246, ${m.a})`);
+        mg.addColorStop(1, "rgba(59, 130, 246, 0)");
+        mctx.fillStyle = mg;
+        mctx.beginPath();
+        mctx.arc(m.x * moonTexSize, m.y * moonTexSize, m.r * moonTexSize, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      // فوهات خفيفة واضحة
+      for (let i = 0; i < 110; i++) {
+        const ang = rand() * Math.PI * 2;
+        const dist = Math.sqrt(rand()) * 0.88;
+        const cx = half + Math.cos(ang) * dist * half;
+        const cy = half + Math.sin(ang) * dist * half;
+        const cr = (Math.pow(rand(), 2.2) * 0.075 + 0.008) * moonTexSize;
+
+        const cg = mctx.createRadialGradient(cx, cy, cr * 0.05, cx, cy, cr);
+        cg.addColorStop(0, "rgba(30, 58, 138, 0.16)");
+        cg.addColorStop(0.8, "rgba(255, 255, 255, 0.08)");
+        cg.addColorStop(1, "rgba(255, 255, 255, 0)");
+        mctx.fillStyle = cg;
+        mctx.beginPath();
+        mctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      mctx.restore();
+    }
+    buildBrightMoon();
+
+    const moonCycle = {
+      active: false,
+      x: 0,
+      y: 0,
+      radius: 78,
+      speedX: 0.44,
+      speedY: -0.04,
+      rot: 0,
+      restTimer: 80
+    };
+
+    const starColors = [
+      [255, 255, 255],
+      [186, 230, 253],
+      [196, 181, 253],
+      [254, 240, 138]
+    ];
+
+    function initSpace() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      moonCycle.radius = Math.max(56, Math.min(98, Math.min(w, h) * 0.125));
+
+      const count = Math.min(300, Math.floor((w * h) / 3600));
+      stars = Array.from({ length: count }, () => {
+        const tier = Math.random();
+        const isHero = tier > 0.94;
+        const depth = tier > 0.72 ? 1.0 : tier > 0.35 ? 0.65 : 0.35;
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: isHero ? Math.random() * 1.45 + 1.55 : (Math.random() * 1.1 + 0.35) * depth,
+          vy: -(Math.random() * 0.16 + 0.03) * depth,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.028 + 0.009,
+          color: starColors[Math.floor(Math.random() * starColors.length)],
+          depth,
+          hero: isHero
+        };
+      });
+    }
+
+    function drawDeepNebula() {
+      const g1 = ctx.createRadialGradient(w * 0.18, h * 0.22, 10, w * 0.18, h * 0.22, Math.max(w, h) * 0.52);
+      g1.addColorStop(0, "rgba(88, 101, 242, 0.11)");
+      g1.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(w * 0.85, h * 0.78, 10, w * 0.85, h * 0.78, Math.max(w, h) * 0.48);
+      g2.addColorStop(0, "rgba(124, 58, 237, 0.09)");
+      g2.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function startMoonPass() {
+      moonCycle.active = true;
+      moonCycle.x = -moonCycle.radius * 2.5;
+      moonCycle.y = h * (0.17 + Math.random() * 0.22);
+      moonCycle.speedX = Math.max(0.38, w / 2650);
+      moonCycle.speedY = (Math.random() - 0.5) * 0.1;
+      moonCycle.rot = (Math.random() - 0.5) * 0.35;
+    }
+
+    function drawMoon() {
+      if (!moonCycle.active) {
+        moonCycle.restTimer--;
+        if (moonCycle.restTimer <= 0) startMoonPass();
+        return;
+      }
+
+      moonCycle.x += moonCycle.speedX;
+      moonCycle.y += moonCycle.speedY;
+      moonCycle.rot += 0.00025;
+
+      const r = moonCycle.radius;
+      const x = moonCycle.x;
+      const y = moonCycle.y;
+
+      const edgePad = r * 2.5;
+      let fade = 1;
+      if (x < edgePad) fade = Math.max(0, (x + edgePad) / (edgePad * 2));
+      if (x > w - edgePad) fade = Math.max(0, (w + edgePad - x) / (edgePad * 2));
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      const halo = ctx.createRadialGradient(x, y, r * 0.85, x, y, r * 3.8);
+      halo.addColorStop(0, "rgba(125, 211, 252, 0.38)");
+      halo.addColorStop(0.38, "rgba(129, 140, 248, 0.2)");
+      halo.addColorStop(0.72, "rgba(168, 85, 247, 0.08)");
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(moonCycle.rot);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(moonTex, -r, -r, r * 2, r * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, r - 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+
+      if (x - r * 3.8 > w) {
+        moonCycle.active = false;
+        moonCycle.restTimer = 720;
+      }
+    }
+
+    function drawStarSpikes(x, y, size, color, alpha) {
+      const [r, g, b] = color;
+      ctx.save();
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.7})`;
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size, y);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * w * 0.9,
+        y: Math.random() * h * 0.4,
+        len: Math.random() * 165 + 105,
+        speed: Math.random() * 7.5 + 7.5,
+        angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2,
+        life: 1
+      });
+    }
+
+    function draw() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+      drawDeepNebula();
+
+      for (const s of stars) {
+        s.y += s.vy;
+        s.phase += s.speed;
+        if (s.y < -6) { s.y = h + 6; s.x = Math.random() * w; }
+
+        const twinkle = 0.5 + 0.5 * Math.sin(s.phase);
+        const alpha = (0.22 + 0.78 * twinkle) * (0.48 + 0.52 * s.depth);
+        const [r, g, b] = s.color;
+
+        if (s.hero || s.depth > 0.85) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.18})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        ctx.fill();
+
+        if (s.hero && twinkle > 0.7) {
+          drawStarSpikes(s.x, s.y, s.r * (4.8 + twinkle * 3.6), s.color, (twinkle - 0.7) * 2.5);
+        }
+      }
+
+      drawMoon();
+
+      if (Math.random() < 0.025 && shootingStars.length < 4) {
+        spawnShootingStar();
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        const tx = st.x - Math.cos(st.angle) * st.len;
+        const ty = st.y - Math.sin(st.angle) * st.len;
+
+        const grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, st.life * 1.1)})`);
+        grad.addColorStop(0.35, `rgba(125, 211, 252, ${st.life * 0.75})`);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(tx, ty);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.9;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 2.7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${st.life})`;
+        ctx.fill();
+
+        st.x += Math.cos(st.angle) * st.speed;
+        st.y += Math.sin(st.angle) * st.speed;
+        st.life -= 0.017;
+
+        if (st.life <= 0 || st.x > w + 160 || st.y > h + 160) {
+          shootingStars.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", initSpace);
+    initSpace();
+    draw();
+  </script>
+</body>
+</html>
